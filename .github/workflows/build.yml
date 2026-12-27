@@ -23,7 +23,12 @@ jobs:
           sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential ccache
       - name: Install Python tools
         run: pip install --upgrade pip buildozer "cython==0.29.36" virtualenv setuptools
-      - name: Give Buildozer a stable build-tools (avoids the 38.0.0rc2 error)
+      - name: Unpack project
+        run: unzip -q project.zip
+      - name: First pass (downloads the SDK, allowed to fail)
+        working-directory: Vampire_survivor
+        run: buildozer -v android debug 2>&1 | tee ../build1.log || true
+      - name: Give Buildozer a stable build-tools
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           ls "$SDK/build-tools"
@@ -35,8 +40,6 @@ jobs:
           echo "Using build-tools $BT"
           mkdir -p "$HOME/.buildozer/android/platform/android-sdk/build-tools"
           cp -r "$SDK/build-tools/$BT" "$HOME/.buildozer/android/platform/android-sdk/build-tools/"
-      - name: Unpack project
-        run: unzip -q project.zip
       - name: Build APK
         working-directory: Vampire_survivor
         run: buildozer -v android debug 2>&1 | tee ../build.log
@@ -52,4 +55,6 @@ jobs:
         if: always()
         with:
           name: build-log
-          path: build.log
+          path: |
+            build.log
+            build1.log
