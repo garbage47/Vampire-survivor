@@ -23,6 +23,18 @@ jobs:
           sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential ccache
       - name: Install Python tools
         run: pip install --upgrade pip buildozer "cython==0.29.36" virtualenv setuptools
+      - name: Give Buildozer a stable build-tools (avoids the 38.0.0rc2 error)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          ls "$SDK/build-tools"
+          if [ -d "$SDK/build-tools/34.0.0" ]; then
+            BT=34.0.0
+          else
+            BT=$(ls "$SDK/build-tools" | grep -vi rc | sort -V | tail -n1)
+          fi
+          echo "Using build-tools $BT"
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+          cp -r "$SDK/build-tools/$BT" "$HOME/.buildozer/android/platform/android-sdk/build-tools/"
       - name: Unpack project
         run: unzip -q project.zip
       - name: Build APK
